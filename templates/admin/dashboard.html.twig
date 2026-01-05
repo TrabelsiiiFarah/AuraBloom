@@ -1,0 +1,158 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="container-fluid my-4">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-gear"></i> Administration</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="{{ path('app_admin_dashboard') }}" class="list-group-item list-group-item-action active">
+                        <i class="bi bi-speedometer2"></i> Tableau de bord
+                    </a>
+                    <a href="{{ path('app_admin_product_index') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-box"></i> Produits
+                    </a>
+                    <a href="{{ path('app_admin_order_index') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-receipt"></i> Commandes
+                    </a>
+                    <a href="{{ path('app_home') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-arrow-left"></i> Retour au site
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10">
+            <h1><i class="bi bi-speedometer2"></i> Tableau de bord</h1>
+            
+            <!-- Stats Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4>{{ orderStats.total }}</h4>
+                                    <p class="mb-0">Commandes</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="bi bi-receipt" style="font-size: 2rem;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4>{{ orderStats.totalAmount|number_format(0, ',', ' ') }} TND</h4>
+                                    <p class="mb-0">Chiffre d'affaires</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="bi bi-currency-dollar" style="font-size: 2rem;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4>{{ totalProducts }}</h4>
+                                    <p class="mb-0">Produits</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="bi bi-box" style="font-size: 2rem;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-3">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h4>{{ totalUsers }}</h4>
+                                    <p class="mb-0">Utilisateurs</p>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="bi bi-people" style="font-size: 2rem;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recent Orders -->
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-clock-history"></i> Commandes récentes</h5>
+                </div>
+                <div class="card-body">
+                    {% if recentOrders is empty %}
+                        <p class="text-muted">Aucune commande récente.</p>
+                    {% else %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Référence</th>
+                                        <th>Client</th>
+                                        <th>Date</th>
+                                        <th>Statut</th>
+                                        <th>Montant</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for order in recentOrders %}
+                                        <tr>
+                                            <td>{{ order.reference }}</td>
+                                            <td>{{ order.customer.fullName ?: order.customer.email }}</td>
+                                            <td>{{ order.createdAt|date('d/m/Y H:i') }}</td>
+                                            <td>
+                                                <span class="badge bg-{{ order.status == 'pending' ? 'warning' : (order.status == 'delivered' ? 'success' : 'primary') }}">
+                                                    {{ order.status|title }}
+                                                </span>
+                                            </td>
+                                            <td>{{ order.totalAmount|number_format(3, ',', ' ') }} TND</td>
+                                            <td>
+                                                <a href="{{ path('app_admin_order_show', {id: order.id}) }}" 
+                                                   class="btn btn-sm btn-outline-primary">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="text-end">
+                            <a href="{{ path('app_admin_order_index') }}" class="btn btn-primary">
+                                <i class="bi bi-receipt"></i> Voir toutes les commandes
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

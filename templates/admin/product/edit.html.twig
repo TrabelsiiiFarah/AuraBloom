@@ -1,0 +1,87 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier {{ product.name }} - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="container my-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('app_admin_dashboard') }}">Administration</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_admin_product_index') }}">Produits</a></li>
+            <li class="breadcrumb-item active">Modifier {{ product.name }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-pencil"></i> Modifier le produit</h5>
+                </div>
+                <div class="card-body">
+                    {{ form_start(form) }}
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form_row(form.name) }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form_row(form.price) }}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-4">
+                                {{ form_row(form.category) }}
+                            </div>
+                            <div class="col-md-4">
+                                {{ form_row(form.brand) }}
+                            </div>
+                            <div class="col-md-4">
+                                {{ form_row(form.stock) }}
+                            </div>
+                        </div>
+                        
+                        {{ form_row(form.description) }}
+                        
+                        {% if product.image %}
+                            <div class="mb-3">
+                                <label class="form-label">Image actuelle</label><br>
+                                <img src="{{ asset('uploads/products/' ~ product.image) }}" 
+                                     alt="{{ product.name }}" class="img-thumbnail" 
+                                     style="max-width: 200px;">
+                            </div>
+                        {% endif %}
+                        
+                        {{ form_row(form.imageFile) }}
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check"></i> Modifier le produit
+                            </button>
+                            <a href="{{ path('app_admin_product_index') }}" class="btn btn-secondary">
+                                <i class="bi bi-x"></i> Annuler
+                            </a>
+                        </div>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6><i class="bi bi-info-circle"></i> Informations</h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>Créé:</strong> Produit existant</p>
+                    <p><strong>Catégorie:</strong> {{ product.category.name }}</p>
+                    {% if product.brand %}
+                        <p><strong>Marque:</strong> {{ product.brand.name }}</p>
+                    {% endif %}
+                    <p><strong>Stock actuel:</strong> {{ product.stock }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Commande {{ order.reference }} - Administration - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="container-fluid my-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('app_admin_dashboard') }}">Administration</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_admin_order_index') }}">Commandes</a></li>
+            <li class="breadcrumb-item active">{{ order.reference }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5><i class="bi bi-receipt"></i> Commande {{ order.reference }}</h5>
+                    <span class="badge bg-{{ order.status == 'pending' ? 'warning' : (order.status == 'delivered' ? 'success' : 'primary') }} fs-6">
+                        {{ order.status|title }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-sm-6">
+                            <h6>Informations générales</h6>
+                            <p class="mb-1"><strong>Date:</strong> {{ order.createdAt|date('d/m/Y à H:i') }}</p>
+                            <p class="mb-1"><strong>Statut:</strong> {{ order.status|title }}</p>
+                            <p class="mb-0"><strong>Montant total:</strong> {{ order.totalAmount|number_format(3, ',', ' ') }} TND</p>
+                        </div>
+                        <div class="col-sm-6">
+                            <h6>Client</h6>
+                            <p class="mb-1"><strong>Nom:</strong> {{ order.customer.fullName ?: order.customer.email }}</p>
+                            <p class="mb-0"><strong>Email:</strong> {{ order.customer.email }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-sm-6">
+                            <h6>Adresse de livraison</h6>
+                            <address>
+                                {{ order.deliveryAddress.street }}<br>
+                                {{ order.deliveryAddress.postalCode }} {{ order.deliveryAddress.city }}<br>
+                                {{ order.deliveryAddress.country }}
+                            </address>
+                        </div>
+                        <div class="col-sm-6">
+                            <h6>Adresse de facturation</h6>
+                            <address>
+                                {{ order.billingAddress.street }}<br>
+                                {{ order.billingAddress.postalCode }} {{ order.billingAddress.city }}<br>
+                                {{ order.billingAddress.country }}
+                            </address>
+                        </div>
+                    </div>
+                    
+                    <h6>Articles commandés</h6>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Produit</th>
+                                    <th>Prix unitaire</th>
+                                    <th>Quantité</th>
+                                    <th>Sous-total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for line in order.orderLines %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ line.product.name }}</strong><br>
+                                            <small class="text-muted">
+                                                {% if line.product.brand %}{{ line.product.brand.name }} - {% endif %}
+                                                {{ line.product.category.name }}
+                                            </small>
+                                        </td>
+                                        <td>{{ line.unitPrice|number_format(3, ',', ' ') }} TND</td>
+                                        <td>{{ line.quantity }}</td>
+                                        <td><strong>{{ line.subTotal|number_format(3, ',', ' ') }} TND</strong></td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="3">Total</th>
+                                    <th>{{ order.totalAmount|number_format(3, ',', ' ') }} TND</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6><i class="bi bi-gear"></i> Gestion du statut</h6>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ path('app_admin_order_status', {id: order.id}) }}">
+                        <div class="mb-3">
+                            <label for="status" class="form-label">Statut de la commande</label>
+                            <select class="form-select" id="status" name="status">
+                                {% for label, value in constant('App\\Entity\\Order::getStatusChoices') %}
+                                    <option value="{{ value }}" {{ order.status == value ? 'selected' : '' }}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check"></i> Mettre à jour le statut
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="mt-3">
+                <a href="{{ path('app_admin_order_index') }}" class="btn btn-outline-secondary w-100">
+                    <i class="bi bi-arrow-left"></i> Retour aux commandes
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ product.name }} - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="container my-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('app_home') }}">Accueil</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('app_catalog') }}">Catalogue</a></li>
+            <li class="breadcrumb-item active">{{ product.name }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row">
+        <div class="col-md-6">
+            {% if product.image %}
+                <img src="{{ asset('uploads/products/' ~ product.image) }}" 
+                     class="img-fluid rounded" alt="{{ product.name }}">
+            {% else %}
+                <div class="bg-light rounded d-flex align-items-center justify-content-center" 
+                     style="height: 400px;">
+                    <i class="bi bi-image text-muted" style="font-size: 5rem;"></i>
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="col-md-6">
+            <h1>{{ product.name }}</h1>
+            
+            <div class="mb-3">
+                {% if product.brand %}
+                    <span class="badge bg-secondary me-2">{{ product.brand.name }}</span>
+                {% endif %}
+                <span class="badge bg-primary">{{ product.category.name }}</span>
+            </div>
+            
+            <p class="lead">{{ product.description }}</p>
+            
+            <div class="row mb-4">
+                <div class="col-sm-6">
+                    <h3 class="text-primary">{{ product.price|number_format(3, ',', ' ') }} TND</h3>
+                </div>
+                <div class="col-sm-6">
+                    <p class="mb-0">
+                        <strong>Stock disponible:</strong> 
+                        <span class="badge {{ product.stock > 0 ? 'bg-success' : 'bg-danger' }}">
+                            {{ product.stock }} unité(s)
+                        </span>
+                    </p>
+                </div>
+            </div>
+            
+            {% if product.stock > 0 %}
+                <form method="POST" action="{{ path('app_cart_add', {id: product.id}) }}" class="mb-4">
+                    <div class="row align-items-end">
+                        <div class="col-sm-4">
+                            <label for="quantity" class="form-label">Quantité</label>
+                            <input type="number" class="form-control" id="quantity" name="quantity" 
+                                   value="1" min="1" max="{{ product.stock }}">
+                        </div>
+                        <div class="col-sm-8">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-cart-plus"></i> Ajouter au panier
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            {% else %}
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    Ce produit est actuellement en rupture de stock.
+                </div>
+            {% endif %}
+            
+            <div class="d-flex gap-2">
+                <a href="{{ path('app_catalog') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Retour au catalogue
+                </a>
+                
+                {% if product.category %}
+                    <a href="{{ path('app_catalog', {category: product.category.id}) }}" 
+                       class="btn btn-outline-primary">
+                        <i class="bi bi-grid"></i> Voir la catégorie {{ product.category.name }}
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Related Products -->
+    {% if product.category and product.category.products|length > 1 %}
+        <hr class="my-5">
+        <h3>Produits similaires</h3>
+        <div class="row">
+            {% for relatedProduct in product.category.products|slice(0, 4) %}
+                {% if relatedProduct.id != product.id %}
+                    <div class="col-lg-3 col-md-6 mb-4">
+                        <div class="card h-100">
+                            {% if relatedProduct.image %}
+                                <img src="{{ asset('uploads/products/' ~ relatedProduct.image) }}" 
+                                     class="card-img-top" alt="{{ relatedProduct.name }}" 
+                                     style="height: 150px; object-fit: cover;">
+                            {% else %}
+                                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" 
+                                     style="height: 150px;">
+                                    <i class="bi bi-image text-muted"></i>
+                                </div>
+                            {% endif %}
+                            
+                            <div class="card-body">
+                                <h6 class="card-title">{{ relatedProduct.name }}</h6>
+                                <p class="card-text text-primary">{{ relatedProduct.price|number_format(3, ',', ' ') }} TND</p>
+                                <a href="{{ path('app_product_show', {id: relatedProduct.id}) }}" 
+                                   class="btn btn-outline-primary btn-sm">Voir</a>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
