@@ -19,7 +19,7 @@
                     <h5><i class="bi bi-pencil"></i> Modifier le produit</h5>
                 </div>
                 <div class="card-body">
-                    {{ form_start(form) }}
+                    {{ form_start(form, {'attr': {'enctype': 'multipart/form-data'}}) }}
                         <div class="row">
                             <div class="col-md-6">
                                 {{ form_row(form.name) }}
@@ -43,14 +43,15 @@
                         
                         {{ form_row(form.description) }}
                         
-                        {% if product.image %}
-                            <div class="mb-3">
-                                <label class="form-label">Image actuelle</label><br>
-                                <img src="{{ asset('uploads/products/' ~ product.image) }}" 
-                                     alt="{{ product.name }}" class="img-thumbnail" 
-                                     style="max-width: 200px;">
-                            </div>
-                        {% endif %}
+                        <div class="mb-3">
+                            <label class="form-label">Image actuelle</label><br>
+                            <img src="{{ product_image(product) }}" 
+                                 alt="{{ product.name }}" class="img-thumbnail" 
+                                 style="max-width: 200px;">
+                            {% if not product_has_image(product) %}
+                                <small class="text-muted d-block">Image placeholder - uploadez une vraie image ci-dessous</small>
+                            {% endif %}
+                        </div>
                         
                         {{ form_row(form.imageFile) }}
                         

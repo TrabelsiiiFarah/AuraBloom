@@ -21,6 +21,9 @@
                     <a href="{{ path('app_admin_order_index') }}" class="list-group-item list-group-item-action">
                         <i class="bi bi-receipt"></i> Commandes
                     </a>
+                    <a href="{{ path('app_security_test') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-shield-check"></i> Tests de Sécurité
+                    </a>
                 </div>
             </div>
         </div>
@@ -63,16 +66,9 @@
                                     {% for product in products %}
                                         <tr>
                                             <td>
-                                                {% if product.image %}
-                                                    <img src="{{ asset('uploads/products/' ~ product.image) }}" 
-                                                         alt="{{ product.name }}" class="img-thumbnail" 
-                                                         style="width: 50px; height: 50px; object-fit: cover;">
-                                                {% else %}
-                                                    <div class="bg-light d-flex align-items-center justify-content-center" 
-                                                         style="width: 50px; height: 50px;">
-                                                        <i class="bi bi-image text-muted"></i>
-                                                    </div>
-                                                {% endif %}
+                                                <img src="{{ product_image(product) }}" 
+                                                     alt="{{ product.name }}" class="img-thumbnail" 
+                                                     style="width: 50px; height: 50px; object-fit: cover;">
                                             </td>
                                             <td>
                                                 <strong>{{ product.name }}</strong><br>

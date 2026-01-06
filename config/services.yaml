@@ -25,3 +25,19 @@ services:
     App\Service\FileUploadService:
         arguments:
             $targetDirectory: '%kernel.project_dir%/public/uploads/products'
+    
+    App\Service\ProductImageService:
+        arguments:
+            $projectDir: '%kernel.project_dir%'
+    
+    App\Command\GenerateProductImagesCommand:
+        arguments:
+            $projectDir: '%kernel.project_dir%'
+    
+    App\Command\CreateSvgImagesCommand:
+        arguments:
+            $projectDir: '%kernel.project_dir%'
+    
+    App\Command\ImportProductImagesCommand:
+        arguments:
+            $projectDir: '%kernel.project_dir%'

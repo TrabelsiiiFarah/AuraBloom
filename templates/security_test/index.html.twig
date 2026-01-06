@@ -1,0 +1,112 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tests de Sécurité - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="container my-4">
+    <h1><i class="bi bi-shield-check"></i> Tests de Sécurité AuraBloom</h1>
+    
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i>
+        <strong>Page réservée aux administrateurs</strong> - Cette page démontre les protections de sécurité implémentées.
+    </div>
+    
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h5><i class="bi bi-bug"></i> Test XSS</h5>
+                </div>
+                <div class="card-body">
+                    <p>Test de protection contre les attaques Cross-Site Scripting (XSS).</p>
+                    <p><strong>Protection :</strong> Twig échappe automatiquement les variables.</p>
+                    
+                    <div class="d-grid gap-2">
+                        <a href="{{ path('app_security_xss_test') }}" class="btn btn-outline-danger">
+                            Tester XSS
+                        </a>
+                        <a href="{{ path('app_security_xss_test', {input: '<img src=x onerror=alert(\"XSS\")>'}) }}" class="btn btn-outline-warning">
+                            Tester avec payload XSS
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h5><i class="bi bi-database-x"></i> Test SQL Injection</h5>
+                </div>
+                <div class="card-body">
+                    <p>Test de protection contre les injections SQL.</p>
+                    <p><strong>Protection :</strong> Doctrine ORM avec requêtes préparées.</p>
+                    
+                    <div class="d-grid gap-2">
+                        <a href="{{ path('app_security_sql_test') }}" class="btn btn-outline-warning">
+                            Tester SQL Injection
+                        </a>
+                        <a href="{{ path('app_security_sql_test', {search: 'Chanel'}) }}" class="btn btn-outline-success">
+                            Recherche normale
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5><i class="bi bi-shield-lock"></i> Test CSRF</h5>
+                </div>
+                <div class="card-body">
+                    <p>Test de protection contre les attaques Cross-Site Request Forgery.</p>
+                    <p><strong>Protection :</strong> Tokens CSRF Symfony.</p>
+                    
+                    <div class="d-grid">
+                        <a href="{{ path('app_security_csrf_test') }}" class="btn btn-outline-primary">
+                            Tester CSRF
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-info-circle"></i> Informations sur la Sécurité</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Protections implémentées :</h6>
+                        <ul>
+                            <li><strong>XSS :</strong> Échappement automatique Twig</li>
+                            <li><strong>SQL Injection :</strong> Doctrine ORM + requêtes préparées</li>
+                            <li><strong>CSRF :</strong> Tokens sur formulaires sensibles</li>
+                            <li><strong>Authentification :</strong> Symfony Security</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Contrôles d'accès :</h6>
+                        <ul>
+                            <li><strong>Administration :</strong> ROLE_ADMIN requis</li>
+                            <li><strong>Profil utilisateur :</strong> ROLE_USER requis</li>
+                            <li><strong>Commandes :</strong> Propriétaire uniquement</li>
+                            <li><strong>Adresses :</strong> Propriétaire uniquement</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-3">
+        <a href="{{ path('app_admin_dashboard') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Retour à l'administration
+        </a>
+    </div>
+</div>
+{% endblock %}

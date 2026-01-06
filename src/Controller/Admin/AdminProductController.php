@@ -32,27 +32,42 @@ class AdminProductController extends AbstractController
         $form = $this->createForm(ProductType::class, $product);
         $form->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid()) {
-            // Handle file upload
-            $imageFile = $form->get('imageFile')->getData();
-            if ($imageFile) {
-                try {
-                    $imageFileName = $fileUploadService->upload($imageFile);
-                    $product->setImage($imageFileName);
-                } catch (\Exception $e) {
-                    $this->addFlash('error', 'Erreur lors de l\'upload de l\'image: ' . $e->getMessage());
-                    return $this->render('admin/product/new.html.twig', [
-                        'product' => $product,
-                        'form' => $form,
-                    ]);
+        if ($request->isMethod('POST')) {
+            if ($form->isSubmitted()) {
+                if ($form->isValid()) {
+                    // Handle file upload
+                    $imageFile = $form->get('imageFile')->getData();
+                    if ($imageFile) {
+                        try {
+                            $imageFileName = $fileUploadService->upload($imageFile);
+                            $product->setImage($imageFileName);
+                        } catch (\Exception $e) {
+                            $this->addFlash('error', 'Erreur lors de l\'upload de l\'image: ' . $e->getMessage());
+                            return $this->render('admin/product/new.html.twig', [
+                                'product' => $product,
+                                'form' => $form,
+                            ]);
+                        }
+                    }
+
+                    try {
+                        $entityManager->persist($product);
+                        $entityManager->flush();
+
+                        $this->addFlash('success', 'Produit créé avec succès !');
+                        return $this->redirectToRoute('app_admin_product_index');
+                    } catch (\Exception $e) {
+                        $this->addFlash('error', 'Erreur lors de la sauvegarde: ' . $e->getMessage());
+                    }
+                } else {
+                    // Debug: afficher les erreurs de validation
+                    $errors = [];
+                    foreach ($form->getErrors(true) as $error) {
+                        $errors[] = $error->getMessage();
+                    }
+                    $this->addFlash('error', 'Erreurs de validation: ' . implode(', ', $errors));
                 }
             }
-
-            $entityManager->persist($product);
-            $entityManager->flush();
-
-            $this->addFlash('success', 'Produit créé avec succès !');
-            return $this->redirectToRoute('app_admin_product_index');
         }
 
         return $this->render('admin/product/new.html.twig', [
@@ -70,12 +85,27 @@ class AdminProductController extends AbstractController
     }
 
     #[Route('/{id}/edit', name: 'app_admin_product_edit')]
-    public function edit(Request $request, Product $product, EntityManagerInterface $entityManager): Response
+    public function edit(Request $request, Product $product, EntityManagerInterface $entityManager, FileUploadService $fileUploadService): Response
     {
         $form = $this->createForm(ProductType::class, $product);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            // Handle file upload
+            $imageFile = $form->get('imageFile')->getData();
+            if ($imageFile) {
+                try {
+                    $imageFileName = $fileUploadService->upload($imageFile);
+                    $product->setImage($imageFileName);
+                } catch (\Exception $e) {
+                    $this->addFlash('error', 'Erreur lors de l\'upload de l\'image: ' . $e->getMessage());
+                    return $this->render('admin/product/edit.html.twig', [
+                        'product' => $product,
+                        'form' => $form,
+                    ]);
+                }
+            }
+
             $entityManager->flush();
 
             $this->addFlash('success', 'Produit modifié avec succès !');

@@ -29,15 +29,8 @@
                 <div class="card-body">
                     <div class="row">
                         <div class="col-md-6">
-                            {% if product.image %}
-                                <img src="{{ asset('uploads/products/' ~ product.image) }}" 
-                                     alt="{{ product.name }}" class="img-fluid rounded">
-                            {% else %}
-                                <div class="bg-light rounded d-flex align-items-center justify-content-center" 
-                                     style="height: 300px;">
-                                    <i class="bi bi-image text-muted" style="font-size: 4rem;"></i>
-                                </div>
-                            {% endif %}
+                            <img src="{{ product_image(product) }}" 
+                                 alt="{{ product.name }}" class="img-fluid rounded">
                         </div>
                         
                         <div class="col-md-6">

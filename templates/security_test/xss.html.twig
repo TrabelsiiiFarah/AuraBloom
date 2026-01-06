@@ -1,0 +1,98 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Test XSS - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="container my-4">
+    <h1><i class="bi bi-bug"></i> Test de Protection XSS</h1>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5><i class="bi bi-shield-check"></i> Affichage Sécurisé (Twig)</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Input reçu :</strong></p>
+                    <div class="alert alert-info">
+                        <code>{{ userInput }}</code>
+                    </div>
+                    
+                    <p><strong>Rendu sécurisé :</strong></p>
+                    <div class="border p-3 bg-light">
+                        {{ userInput }}
+                    </div>
+                    
+                    <div class="alert alert-success mt-3">
+                        <i class="bi bi-check-circle"></i>
+                        <strong>Protection active !</strong> Twig échappe automatiquement les caractères dangereux.
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h5><i class="bi bi-exclamation-triangle"></i> Affichage NON Sécurisé (Exemple)</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Si on utilisait |raw (DANGEREUX) :</strong></p>
+                    <div class="alert alert-warning">
+                        <code>{{ "{{ userInput|raw }}" }}</code>
+                    </div>
+                    
+                    <p><strong>Résultat (désactivé pour sécurité) :</strong></p>
+                    <div class="border p-3 bg-light">
+                        <em>Rendu désactivé - Cela exécuterait le JavaScript malveillant</em>
+                    </div>
+                    
+                    <div class="alert alert-danger mt-3">
+                        <i class="bi bi-x-circle"></i>
+                        <strong>Vulnérabilité XSS !</strong> Le code JavaScript s'exécuterait.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-info-circle"></i> Explication Technique</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Comment Twig protège contre XSS :</strong></p>
+                <ul>
+                    <li>Échappement automatique des variables avec <code>{{ "{{ variable }}" }}</code></li>
+                    <li>Conversion des caractères spéciaux : <code>&lt;</code>, <code>&gt;</code>, <code>&amp;</code>, <code>&quot;</code></li>
+                    <li>Prévention de l'exécution de JavaScript malveillant</li>
+                    <li>Protection par défaut, pas besoin de configuration spéciale</li>
+                </ul>
+                
+                <p><strong>Tests à essayer :</strong></p>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="{{ path('app_security_xss_test', {input: '<script>alert(\"XSS\")</script>'}) }}" class="btn btn-outline-danger btn-sm">
+                        Script Alert
+                    </a>
+                    <a href="{{ path('app_security_xss_test', {input: '<img src=x onerror=alert(\"IMG XSS\")>'}) }}" class="btn btn-outline-danger btn-sm">
+                        Image XSS
+                    </a>
+                    <a href="{{ path('app_security_xss_test', {input: '<h1>HTML Injection</h1>'}) }}" class="btn btn-outline-warning btn-sm">
+                        HTML Injection
+                    </a>
+                    <a href="{{ path('app_security_xss_test', {input: 'Texte normal'}) }}" class="btn btn-outline-success btn-sm">
+                        Texte Normal
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-3">
+        <a href="{{ path('app_security_test') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Retour aux tests
+        </a>
+    </div>
+</div>
+{% endblock %}

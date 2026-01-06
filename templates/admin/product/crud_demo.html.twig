@@ -1,0 +1,240 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}CRUD Produits - Démonstration - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="container my-4">
+    <h1><i class="bi bi-box"></i> CRUD Produits - Démonstration Complète</h1>
+    
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i>
+        <strong>Démonstration des opérations CRUD</strong> - Create, Read, Update, Delete pour les produits
+    </div>
+    
+    <div class="row">
+        <!-- CREATE -->
+        <div class="col-md-6 mb-4">
+            <div class="card border-success">
+                <div class="card-header bg-success text-white">
+                    <h5><i class="bi bi-plus-circle"></i> CREATE - Ajouter un produit</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Fonctionnalité :</strong> Créer un nouveau produit</p>
+                    <p><strong>Route :</strong> <code>POST /admin/product/new</code></p>
+                    <p><strong>Champs :</strong></p>
+                    <ul>
+                        <li>Nom du produit</li>
+                        <li>Description</li>
+                        <li>Prix (en TND)</li>
+                        <li>Stock</li>
+                        <li>Catégorie</li>
+                        <li>Marque</li>
+                        <li>Image (upload)</li>
+                    </ul>
+                    
+                    <div class="d-grid">
+                        <a href="{{ path('app_admin_product_new') }}" class="btn btn-success">
+                            <i class="bi bi-plus"></i> Tester CREATE
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- READ -->
+        <div class="col-md-6 mb-4">
+            <div class="card border-primary">
+                <div class="card-header bg-primary text-white">
+                    <h5><i class="bi bi-list"></i> READ - Lister/Voir les produits</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Fonctionnalités :</strong></p>
+                    <ul>
+                        <li><strong>Liste :</strong> Afficher tous les produits</li>
+                        <li><strong>Détail :</strong> Voir un produit spécifique</li>
+                    </ul>
+                    <p><strong>Routes :</strong></p>
+                    <ul>
+                        <li><code>GET /admin/product/</code> - Liste</li>
+                        <li><code>GET /admin/product/{id}</code> - Détail</li>
+                    </ul>
+                    
+                    <div class="d-grid gap-2">
+                        <a href="{{ path('app_admin_product_index') }}" class="btn btn-primary">
+                            <i class="bi bi-list"></i> Tester READ (Liste)
+                        </a>
+                        {% if products is defined and products|length > 0 %}
+                            <a href="{{ path('app_admin_product_show', {id: products[0].id}) }}" class="btn btn-outline-primary">
+                                <i class="bi bi-eye"></i> Tester READ (Détail)
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- UPDATE -->
+        <div class="col-md-6 mb-4">
+            <div class="card border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h5><i class="bi bi-pencil"></i> UPDATE - Modifier un produit</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Fonctionnalité :</strong> Modifier un produit existant</p>
+                    <p><strong>Route :</strong> <code>PUT /admin/product/{id}/edit</code></p>
+                    <p><strong>Modifications possibles :</strong></p>
+                    <ul>
+                        <li>Tous les champs du produit</li>
+                        <li>Changement d'image</li>
+                        <li>Mise à jour du stock</li>
+                        <li>Changement de prix</li>
+                    </ul>
+                    
+                    <div class="d-grid">
+                        {% if products is defined and products|length > 0 %}
+                            <a href="{{ path('app_admin_product_edit', {id: products[0].id}) }}" class="btn btn-warning">
+                                <i class="bi bi-pencil"></i> Tester UPDATE
+                            </a>
+                        {% else %}
+                            <span class="btn btn-warning disabled">Aucun produit à modifier</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- DELETE -->
+        <div class="col-md-6 mb-4">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5><i class="bi bi-trash"></i> DELETE - Supprimer un produit</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Fonctionnalité :</strong> Supprimer un produit</p>
+                    <p><strong>Route :</strong> <code>DELETE /admin/product/{id}/delete</code></p>
+                    <p><strong>Sécurité :</strong></p>
+                    <ul>
+                        <li>Protection CSRF</li>
+                        <li>Confirmation utilisateur</li>
+                        <li>Méthode POST uniquement</li>
+                    </ul>
+                    
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        <strong>Attention :</strong> La suppression est définitive !
+                    </div>
+                    
+                    <div class="d-grid">
+                        <a href="{{ path('app_admin_product_index') }}" class="btn btn-outline-danger">
+                            <i class="bi bi-list"></i> Voir la liste pour supprimer
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tableau récapitulatif -->
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5><i class="bi bi-table"></i> Récapitulatif des Routes CRUD</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Opération</th>
+                            <th>Méthode HTTP</th>
+                            <th>Route</th>
+                            <th>Action</th>
+                            <th>Template</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="table-success">
+                            <td><strong>CREATE</strong></td>
+                            <td><span class="badge bg-success">POST</span></td>
+                            <td><code>/admin/product/new</code></td>
+                            <td>Créer un nouveau produit</td>
+                            <td><code>admin/product/new.html.twig</code></td>
+                        </tr>
+                        <tr class="table-primary">
+                            <td><strong>READ (Liste)</strong></td>
+                            <td><span class="badge bg-primary">GET</span></td>
+                            <td><code>/admin/product/</code></td>
+                            <td>Lister tous les produits</td>
+                            <td><code>admin/product/index.html.twig</code></td>
+                        </tr>
+                        <tr class="table-info">
+                            <td><strong>READ (Détail)</strong></td>
+                            <td><span class="badge bg-info">GET</span></td>
+                            <td><code>/admin/product/{id}</code></td>
+                            <td>Voir un produit spécifique</td>
+                            <td><code>admin/product/show.html.twig</code></td>
+                        </tr>
+                        <tr class="table-warning">
+                            <td><strong>UPDATE</strong></td>
+                            <td><span class="badge bg-warning">PUT</span></td>
+                            <td><code>/admin/product/{id}/edit</code></td>
+                            <td>Modifier un produit existant</td>
+                            <td><code>admin/product/edit.html.twig</code></td>
+                        </tr>
+                        <tr class="table-danger">
+                            <td><strong>DELETE</strong></td>
+                            <td><span class="badge bg-danger">DELETE</span></td>
+                            <td><code>/admin/product/{id}/delete</code></td>
+                            <td>Supprimer un produit</td>
+                            <td><em>Redirection vers index</em></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Fonctionnalités supplémentaires -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h6><i class="bi bi-shield-check"></i> Sécurité CRUD</h6>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li><strong>Authentification :</strong> ROLE_ADMIN requis</li>
+                        <li><strong>CSRF :</strong> Protection sur DELETE</li>
+                        <li><strong>Validation :</strong> Formulaires Symfony</li>
+                        <li><strong>Upload sécurisé :</strong> Validation des images</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h6><i class="bi bi-gear"></i> Fonctionnalités avancées</h6>
+                </div>
+                <div class="card-body">
+                    <ul>
+                        <li><strong>Upload d'images :</strong> Gestion automatique</li>
+                        <li><strong>Relations :</strong> Catégories et marques</li>
+                        <li><strong>Validation :</strong> Prix, stock, champs requis</li>
+                        <li><strong>Messages flash :</strong> Confirmations d'actions</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-4">
+        <a href="{{ path('app_admin_dashboard') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Retour au dashboard
+        </a>
+        <a href="{{ path('app_admin_product_index') }}" class="btn btn-primary">
+            <i class="bi bi-box"></i> Commencer les tests CRUD
+        </a>
+    </div>
+</div>
+{% endblock %}
